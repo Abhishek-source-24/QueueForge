@@ -48,4 +48,15 @@ target_link_libraries(queueforge_benchmark PRIVATE queueforge_core)
 enable_testing()
 add_executable(queueforge_tests tests/test_main.cpp)
 target_link_libraries(queueforge_tests PRIVATE queueforge_core)
+
+# The test suite uses assert() for checks, and several assertions execute
+# operations (connect, start, send, etc.). Release builds define NDEBUG,
+# which would compile those checks and operations out. Keep assertions active
+# for the test executable in every build configuration.
+if(MSVC)
+    target_compile_options(queueforge_tests PRIVATE /UNDEBUG)
+else()
+    target_compile_options(queueforge_tests PRIVATE -UNDEBUG)
+endif()
+
 add_test(NAME QueueForgeUnitAndIntegrationTests COMMAND queueforge_tests)
